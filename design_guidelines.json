@@ -1,0 +1,152 @@
+{
+  "theme_and_archetype": {
+    "theme": "Light",
+    "archetype": "Archetype 1 (Organic & Earthy)",
+    "description": "A grounded, trust-building aesthetic optimized for residential living, finance tracking, and community management. Avoids the cold 'tech-bro' look by using warm sands, terracotta, and deep forest greens. Cultivates a sense of safety, reliability, and modern living."
+  },
+  "typography": {
+    "primary_font": "Manrope",
+    "secondary_font": "Manrope",
+    "rules": {
+      "headings": {
+        "font_family": "Manrope",
+        "weights": ["600", "800"],
+        "letter_spacing": "tracking-tight",
+        "line_height": "leading-tight",
+        "max_size": "text-4xl"
+      },
+      "body": {
+        "font_family": "Manrope",
+        "weights": ["400", "500"],
+        "line_height": "leading-relaxed",
+        "size": "text-base"
+      },
+      "labels": {
+        "font_family": "Manrope",
+        "weights": ["700"],
+        "letter_spacing": "tracking-[0.1em]",
+        "text_transform": "uppercase",
+        "size": "text-xs"
+      },
+      "numbers": {
+        "font_variant": "tabular-nums",
+        "usage": "Finance engine, ledgers, and dashboards"
+      }
+    },
+    "forbidden_fonts": ["Inter", "Roboto", "Open Sans", "Space Grotesk"]
+  },
+  "colors": {
+    "background": {
+      "default": "#F9F8F6",
+      "surface": "#FFFFFF",
+      "elevated": "#F2EFEB"
+    },
+    "text": {
+      "primary": "#19201C",
+      "secondary": "#54645A",
+      "tertiary": "#8A9A90",
+      "inverse": "#FFFFFF"
+    },
+    "brand": {
+      "primary": "#2F5233",
+      "primary_hover": "#3A6640",
+      "secondary": "#E8F0EA",
+      "accent": "#D37B5C"
+    },
+    "state": {
+      "success": "#3C7A51",
+      "success_bg": "#EDF5F0",
+      "warning": "#D37B5C",
+      "warning_bg": "#FDF3F0",
+      "error": "#B94A4A",
+      "error_bg": "#FCECEC",
+      "info": "#4A72B9",
+      "info_bg": "#EEF3FC"
+    },
+    "border": {
+      "default": "#E6E3DB",
+      "focus": "#2F5233"
+    },
+    "rules": {
+      "neutral_tinting": "Never use pure #000000 or #808080. Greys are tinted with green/brown to match the earthy aesthetic.",
+      "contrast": "Minimum 4.5:1 ratio for normal text. Must use explicit hover colors."
+    }
+  },
+  "layout_and_spacing": {
+    "strategy": "Mobile-first, organic spacing with bento-grid inspiration for dashboards.",
+    "spacing_scale": "Tailwind standard (p-2, p-4, p-6, p-8). Double standard spacing for a premium feel (use p-6 where p-3 is usually used).",
+    "grids": {
+      "dashboard": "grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6",
+      "bento_spans": "Use col-span-2 for main actionable insights, col-span-1 for summary widgets."
+    },
+    "containers": {
+      "mobile_padding": "px-4 pb-24 pt-6",
+      "card_padding": "p-5 md:p-6"
+    }
+  },
+  "surfaces_and_components": {
+    "cards": {
+      "style": "Soft flat",
+      "background": "bg-white",
+      "border": "border border-[#E6E3DB]",
+      "border_radius": "rounded-2xl",
+      "shadow": "shadow-sm shadow-black/5"
+    },
+    "buttons": {
+      "primary": "bg-[#2F5233] text-white hover:bg-[#3A6640] rounded-full px-6 py-3 font-medium transition-colors",
+      "secondary": "bg-[#E8F0EA] text-[#2F5233] hover:bg-[#D1E0D5] rounded-full px-6 py-3 font-medium transition-colors",
+      "actionable_insight": "bg-[#FDF3F0] text-[#D37B5C] border border-[#F3E0DB] hover:bg-[#FBE4DD] rounded-xl px-4 py-2"
+    },
+    "navigation": {
+      "bottom_bar": "fixed bottom-0 w-full bg-white/80 backdrop-blur-xl border-t border-[#E6E3DB] pb-safe pt-2 px-6 flex justify-between items-center z-50",
+      "header": "sticky top-0 bg-[#F9F8F6]/90 backdrop-blur-md z-40 border-b border-transparent transition-all"
+    },
+    "inputs": {
+      "style": "bg-white border border-[#E6E3DB] rounded-xl px-4 py-3 focus:border-[#2F5233] focus:ring-1 focus:ring-[#2F5233] outline-none transition-all"
+    }
+  },
+  "motion_and_interactions": {
+    "hover_states": "All interactive elements must have explicit hover states (e.g., hover:-translate-y-0.5 hover:shadow-md for cards).",
+    "transitions": "transition-all duration-200 ease-out",
+    "active_states": "active:scale-[0.98] for buttons and list items.",
+    "page_load": "Staggered fade-up for dashboard widgets (animate-in fade-in slide-in-from-bottom-4)."
+  },
+  "icons_and_assets": {
+    "library": "lucide-react",
+    "style": "stroke-width: 2, matching text colors, rounded caps."
+  },
+  "media": {
+    "images": [
+      {
+        "category": "hero_background",
+        "slug": "society_abstract_bg",
+        "url": "https://static.prod-images.emergentagent.com/jobs/278c9757-0a4c-4ea5-a5b3-3895c6adb55a/images/17fb81a6d6677958a327bd53fc5411a993e465e58f0954fffebbb0c04e017c61.png",
+        "description": "Minimalist abstract 3d architectural background with soft terracotta and forest green tones. Use for authentication screens or header backgrounds."
+      },
+      {
+        "category": "illustration",
+        "slug": "onboarding_illustration",
+        "url": "https://static.prod-images.emergentagent.com/jobs/278c9757-0a4c-4ea5-a5b3-3895c6adb55a/images/29871d500c0c9154a9b5e72e47bc4c516862456b9f78aeffdf4e9ae70c19d908.png",
+        "description": "High-end digital illustration of a smart home or modern apartment complex. Use for empty states, success screens, or onboarding."
+      },
+      {
+        "category": "society_exterior",
+        "slug": "modern_apartment",
+        "url": "https://images.unsplash.com/photo-1559329146-807aff9ff1fb?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA4Mzl8MHwxfHNlYXJjaHwxfHxtb2Rlcm4lMjBhcGFydG1lbnQlMjBidWlsZGluZyUyMGV4dGVyaW9yfGVufDB8fHx8MTc3NjQxMjI2MXww&ixlib=rb-4.1.0&q=85",
+        "description": "Modern apartment building exterior. Use as the society avatar, community cover photo, or property thumbnail."
+      },
+      {
+        "category": "guard_profile",
+        "slug": "security_guard",
+        "url": "https://images.unsplash.com/photo-1746640546257-282229e53fd8?crop=entropy&cs=srgb&fm=jpg&ixid=M3w4NjA1NTJ8MHwxfHNlYXJjaHwyfHxwcm9mZXNzaW9uYWwlMjBzZWN1cml0eSUyMGd1YXJkJTIwc21pbGluZ3xlbnwwfHx8fDE3NzY0MTIyNjF8MA&ixlib=rb-4.1.0&q=85",
+        "description": "Smiling security guard profile picture. Use for the Guard Interface mockup or visitor management logs."
+      }
+    ],
+    "rules": "Never use placeholder images (e.g., via.placeholder.com). Always use the provided URLs above for any mock data or empty states."
+  },
+  "testing_and_accessibility": {
+    "data_testid": "MANDATORY on all interactive elements. Format: kebab-case, role-based. e.g., 'data-testid=\"finance-pay-bill-button\"'",
+    "contrast": "Ensure all text overlaid on the society_abstract_bg has adequate contrast or a scrim overlay.",
+    "aria": "Include aria-labels on icon-only buttons (like notification bell or hamburger menu)."
+  }
+}
