@@ -45,9 +45,15 @@ async def get_flats(request: Request):
 async def get_flat_members(request: Request, flat_id: str):
     db = request.app.state.db
     members = await db.flat_members.find({"flat_id": flat_id}).to_list(100)
+    if not members:
+        return []
+    # Batch query: fetch all users in one go instead of N+1
+    user_ids = [ObjectId(m["user_id"]) for m in members]
+    users = await db.users.find({"_id": {"$in": user_ids}}, {"password_hash": 0}).to_list(100)
+    user_map = {str(u["_id"]): u for u in users}
     result = []
     for m in members:
-        user = await db.users.find_one({"_id": ObjectId(m["user_id"])}, {"password_hash": 0})
+        user = user_map.get(m["user_id"])
         if user:
             user_data = serialize_doc(user)
             user_data["member_type"] = m.get("member_type", "resident")
