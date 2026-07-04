@@ -115,11 +115,16 @@ export default function MoreScreen() {
     } catch (e: any) { Alert.alert('Error', e.message); }
   };
 
+  const [showLogoutConfirm, setShowLogoutConfirm] = useState(false);
+
   const handleLogout = () => {
-    Alert.alert('Logout', 'Are you sure?', [
-      { text: 'Cancel', style: 'cancel' },
-      { text: 'Logout', style: 'destructive', onPress: async () => { await logout(); router.replace('/'); } },
-    ]);
+    setShowLogoutConfirm(true);
+  };
+
+  const confirmLogout = async () => {
+    setShowLogoutConfirm(false);
+    await logout();
+    router.replace('/');
   };
 
   const isAdmin = user?.role === 'admin' || user?.role === 'committee';
@@ -338,6 +343,24 @@ export default function MoreScreen() {
             <Ionicons name="log-out-outline" size={20} color={Colors.state.error} />
             <Text style={styles.logoutText}>Logout</Text>
           </TouchableOpacity>
+
+          {/* Logout Confirmation */}
+          {showLogoutConfirm && (
+            <View style={styles.logoutOverlay}>
+              <View style={styles.logoutDialog}>
+                <Text style={styles.logoutDialogTitle}>Logout</Text>
+                <Text style={styles.logoutDialogMsg}>Are you sure you want to logout?</Text>
+                <View style={styles.logoutDialogActions}>
+                  <TouchableOpacity testID="cancel-logout-btn" style={styles.cancelBtn} onPress={() => setShowLogoutConfirm(false)}>
+                    <Text style={styles.cancelBtnText}>Cancel</Text>
+                  </TouchableOpacity>
+                  <TouchableOpacity testID="confirm-logout-btn" style={[styles.confirmBtn, { backgroundColor: Colors.state.error }]} onPress={confirmLogout}>
+                    <Text style={styles.confirmBtnText}>Logout</Text>
+                  </TouchableOpacity>
+                </View>
+              </View>
+            </View>
+          )}
         </ScrollView>
       )}
     </SafeAreaView>
@@ -431,4 +454,10 @@ const styles = StyleSheet.create({
   adminRowSub: { fontSize: 11, color: Colors.text.secondary, marginTop: 1 },
   logoutBtn: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', backgroundColor: Colors.state.errorBg, borderRadius: 50, paddingVertical: 14, gap: 8, marginTop: 8 },
   logoutText: { fontSize: 15, fontWeight: '600', color: Colors.state.error },
+  // Logout dialog
+  logoutOverlay: { position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(0,0,0,0.4)', justifyContent: 'center', alignItems: 'center', zIndex: 100 },
+  logoutDialog: { backgroundColor: Colors.bg.surface, borderRadius: 20, padding: 24, width: '80%', maxWidth: 320, alignItems: 'center' },
+  logoutDialogTitle: { fontSize: 18, fontWeight: '800', color: Colors.text.primary, marginBottom: 8 },
+  logoutDialogMsg: { fontSize: 14, color: Colors.text.secondary, textAlign: 'center', marginBottom: 20 },
+  logoutDialogActions: { flexDirection: 'row', gap: 12, width: '100%' },
 });
