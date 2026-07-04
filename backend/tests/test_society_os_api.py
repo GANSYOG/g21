@@ -1,6 +1,7 @@
 """
-Society OS V3 - Comprehensive API Tests
-Tests all 9 modules: Auth, Finance, Visitors, Complaints, Events, Dashboard, Notifications, Audit, Automation
+Society OS V5 - Comprehensive API Tests
+Tests all 11 modules: Auth, Finance, Visitors, Complaints, Events, Dashboard, Notifications, Audit, Automation, AI, Community
+V5 additions: AI Intelligence (OpenRouter + NVIDIA Nemotron), Community modules (Parking, Staff, Vendors, Assets, Facilities, Documents, Buildings)
 """
 import pytest
 import requests
@@ -568,3 +569,255 @@ class TestCleanup:
         # Note: This is a placeholder. In production, you'd implement DELETE endpoints
         # For now, test data with TEST_ prefix can be manually cleaned
         print("✓ Test cleanup: Test data marked with TEST_ prefix")
+
+
+# ═══════════════════════════════════════
+# MODULE 10: AI INTELLIGENCE (V5)
+# ═══════════════════════════════════════
+class TestAI:
+    """AI chat, insights, and analysis"""
+
+    def test_ai_chat(self, api_client):
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=ADMIN_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        # Test AI chat (may fail with 502 if rate limited)
+        response = api_client.post(
+            f"{BASE_URL}/api/ai/chat",
+            json={"message": "What are the overdue bills?"},
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        
+        if response.status_code == 502:
+            print("⚠ AI chat rate limited (OpenRouter free tier) - skipping")
+            pytest.skip("AI service rate limited")
+        
+        assert response.status_code == 200
+        data = response.json()
+        assert "response" in data
+        assert "conversation_id" in data
+        print(f"✓ AI chat successful: {data['response'][:100]}...")
+
+    def test_ai_insights(self, api_client):
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=ADMIN_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        response = api_client.get(
+            f"{BASE_URL}/api/ai/insights",
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        
+        if response.status_code == 502:
+            print("⚠ AI insights rate limited - skipping")
+            pytest.skip("AI service rate limited")
+        
+        assert response.status_code == 200
+        data = response.json()
+        assert "insights" in data
+        assert isinstance(data["insights"], list)
+        print(f"✓ AI insights: {len(data['insights'])} insights generated")
+
+    def test_ai_analyze_admin_only(self, api_client):
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=ADMIN_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        response = api_client.post(
+            f"{BASE_URL}/api/ai/analyze",
+            json={"analysis_type": "finance", "context": ""},
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        
+        if response.status_code == 502:
+            print("⚠ AI analysis rate limited - skipping")
+            pytest.skip("AI service rate limited")
+        
+        assert response.status_code == 200
+        data = response.json()
+        assert "analysis" in data
+        assert data["analysis_type"] == "finance"
+        print(f"✓ AI analysis: {data['analysis'][:100]}...")
+
+
+# ═══════════════════════════════════════
+# MODULE 11: COMMUNITY (V5)
+# ═══════════════════════════════════════
+class TestCommunity:
+    """Community modules: Parking, Staff, Vendors, Assets, Facilities, Documents, Buildings"""
+
+    def test_get_parking_spots(self, api_client):
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=ADMIN_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        response = api_client.get(f"{BASE_URL}/api/community/parking", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        spots = response.json()
+        assert isinstance(spots, list)
+        assert len(spots) == 20  # Seed data has 20 parking spots
+        
+        # Verify structure
+        spot = spots[0]
+        assert "id" in spot
+        assert "spot_number" in spot
+        assert "spot_type" in spot
+        assert "status" in spot
+        print(f"✓ GET /community/parking: {len(spots)} spots (4 occupied, 16 available)")
+
+    def test_get_staff(self, api_client):
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=ADMIN_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        response = api_client.get(f"{BASE_URL}/api/community/staff", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        staff = response.json()
+        assert isinstance(staff, list)
+        assert len(staff) == 4  # Seed data has 4 staff members
+        
+        # Verify structure
+        member = staff[0]
+        assert "id" in member
+        assert "name" in member
+        assert "role" in member
+        assert "salary" in member
+        print(f"✓ GET /community/staff: {len(staff)} staff members")
+
+    def test_get_vendors(self, api_client):
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=ADMIN_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        response = api_client.get(f"{BASE_URL}/api/community/vendors", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        vendors = response.json()
+        assert isinstance(vendors, list)
+        assert len(vendors) == 3  # Seed data has 3 vendors
+        
+        # Verify structure
+        vendor = vendors[0]
+        assert "id" in vendor
+        assert "name" in vendor
+        assert "service_type" in vendor
+        assert "contract_amount" in vendor
+        print(f"✓ GET /community/vendors: {len(vendors)} vendors")
+
+    def test_get_assets(self, api_client):
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=ADMIN_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        response = api_client.get(f"{BASE_URL}/api/community/assets", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        assets = response.json()
+        assert isinstance(assets, list)
+        assert len(assets) == 4  # Seed data has 4 assets
+        
+        # Verify structure
+        asset = assets[0]
+        assert "id" in asset
+        assert "name" in asset
+        assert "category" in asset
+        assert "purchase_cost" in asset
+        print(f"✓ GET /community/assets: {len(assets)} assets")
+
+    def test_get_facilities(self, api_client):
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=ADMIN_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        response = api_client.get(f"{BASE_URL}/api/community/facilities", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        facilities = response.json()
+        assert isinstance(facilities, list)
+        assert len(facilities) == 4  # Seed data has 4 facilities
+        
+        # Verify structure
+        facility = facilities[0]
+        assert "id" in facility
+        assert "name" in facility
+        assert "facility_type" in facility
+        assert "capacity" in facility
+        print(f"✓ GET /community/facilities: {len(facilities)} facilities")
+
+    def test_get_documents(self, api_client):
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=ADMIN_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        response = api_client.get(f"{BASE_URL}/api/community/documents", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        docs = response.json()
+        assert isinstance(docs, list)
+        assert len(docs) == 2  # Seed data has 2 documents
+        
+        # Verify structure
+        doc = docs[0]
+        assert "id" in doc
+        assert "title" in doc
+        assert "doc_type" in doc
+        print(f"✓ GET /community/documents: {len(docs)} documents")
+
+    def test_get_buildings(self, api_client):
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=ADMIN_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        response = api_client.get(f"{BASE_URL}/api/community/buildings", headers={"Authorization": f"Bearer {token}"})
+        assert response.status_code == 200
+        buildings = response.json()
+        assert isinstance(buildings, list)
+        assert len(buildings) >= 1  # Seed data has at least 1 building
+        print(f"✓ GET /community/buildings: {len(buildings)} buildings")
+
+    def test_create_parking_spot_admin_only(self, api_client):
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=ADMIN_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        spot_data = {
+            "spot_number": "TEST_P-999",
+            "spot_type": "car",
+            "flat_id": "",
+            "flat_number": "",
+            "vehicle_number": ""
+        }
+        
+        response = api_client.post(
+            f"{BASE_URL}/api/community/parking",
+            json=spot_data,
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        assert response.status_code == 200
+        spot = response.json()
+        assert spot["spot_number"] == spot_data["spot_number"]
+        assert spot["status"] == "available"
+        print(f"✓ Parking spot created: {spot['spot_number']}")
+
+    def test_create_facility_booking(self, api_client):
+        # Login as resident
+        login_resp = api_client.post(f"{BASE_URL}/api/auth/login", json=RESIDENT_CREDS)
+        token = login_resp.json()["access_token"]
+        
+        # Get facilities
+        facilities_resp = api_client.get(f"{BASE_URL}/api/community/facilities", headers={"Authorization": f"Bearer {token}"})
+        facilities = facilities_resp.json()
+        
+        if len(facilities) == 0:
+            pytest.skip("No facilities to book")
+        
+        facility = facilities[0]
+        
+        from datetime import datetime, timedelta
+        booking_date = (datetime.now() + timedelta(days=2)).strftime("%Y-%m-%d")
+        
+        booking_data = {
+            "facility_id": facility["id"],
+            "date": booking_date,
+            "start_time": "10:00",
+            "end_time": "12:00",
+            "purpose": "TEST_Booking_Pytest"
+        }
+        
+        response = api_client.post(
+            f"{BASE_URL}/api/community/bookings",
+            json=booking_data,
+            headers={"Authorization": f"Bearer {token}"}
+        )
+        assert response.status_code == 200
+        booking = response.json()
+        assert booking["facility_id"] == facility["id"]
+        assert booking["status"] == "confirmed"
+        print(f"✓ Facility booking created: {facility['name']} on {booking_date}")
+

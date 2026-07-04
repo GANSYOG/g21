@@ -25,6 +25,8 @@ from auth_utils import (
 from routes.finance import router as finance_router
 from routes.operations import router as operations_router
 from routes.system import router as system_router
+from routes.ai import router as ai_router
+from routes.community import router as community_router
 
 # Configure logging
 logging.basicConfig(level=logging.INFO, format='%(asctime)s - %(name)s - %(levelname)s - %(message)s')
@@ -227,6 +229,8 @@ app.include_router(auth_router)
 app.include_router(finance_router)
 app.include_router(operations_router)
 app.include_router(system_router)
+app.include_router(ai_router)
+app.include_router(community_router)
 
 
 # ─── Health check ───
@@ -514,6 +518,79 @@ async def startup():
         ])
 
         logger.info("All seed data created successfully")
+
+    # Seed community data (parking, staff, vendors, assets, facilities) if empty
+    if await db.parking.count_documents({}) == 0:
+        parking_spots = []
+        for i in range(1, 21):
+            parking_spots.append({
+                "spot_number": f"P-{i:03d}",
+                "spot_type": "car" if i <= 14 else ("bike" if i <= 18 else "ev"),
+                "flat_id": "", "flat_number": "",
+                "vehicle_number": "",
+                "status": "available",
+                "created_at": datetime.now(timezone.utc).isoformat(),
+                "updated_at": datetime.now(timezone.utc).isoformat(),
+            })
+        # Assign some spots
+        flats = await db.flats.find().limit(4).to_list(4)
+        for i, flat in enumerate(flats):
+            parking_spots[i]["flat_id"] = str(flat["_id"])
+            parking_spots[i]["flat_number"] = flat["flat_number"]
+            parking_spots[i]["vehicle_number"] = f"KA-01-AB-{1000+i}"
+            parking_spots[i]["status"] = "occupied"
+        await db.parking.insert_many(parking_spots)
+
+        # Seed staff
+        await db.staff.insert_many([
+            {"name": "Ramu Singh", "phone": "9111111111", "role": "watchman", "shift": "day", "salary": 15000, "status": "active", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()},
+            {"name": "Shyam Yadav", "phone": "9222222222", "role": "watchman", "shift": "night", "salary": 15000, "status": "active", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()},
+            {"name": "Lata Devi", "phone": "9333333333", "role": "cleaner", "shift": "day", "salary": 12000, "status": "active", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()},
+            {"name": "Mohan Das", "phone": "9444444444", "role": "gardener", "shift": "day", "salary": 10000, "status": "active", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()},
+        ])
+
+        # Seed vendors
+        await db.vendors.insert_many([
+            {"name": "SecureGuard Services", "service_type": "security", "contact_person": "Vikram Patel", "phone": "9876543210", "email": "info@secureguard.in", "contract_amount": 50000, "contract_start": "2026-01-01", "contract_end": "2026-12-31", "status": "active", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()},
+            {"name": "CleanPro Services", "service_type": "cleaning", "contact_person": "Anita Sharma", "phone": "9876543211", "email": "clean@cleanpro.in", "contract_amount": 35000, "contract_start": "2026-01-01", "contract_end": "2026-12-31", "status": "active", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()},
+            {"name": "LiftTech Elevators", "service_type": "elevator", "contact_person": "Rajesh M", "phone": "9876543212", "email": "support@lifttech.in", "contract_amount": 25000, "contract_start": "2026-01-01", "contract_end": "2026-12-31", "status": "active", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()},
+        ])
+
+        # Seed assets
+        await db.assets.insert_many([
+            {"name": "Diesel Generator 125KVA", "category": "generator", "location": "Basement", "purchase_date": "2023-06-15", "purchase_cost": 850000, "status": "active", "warranty_end": "2028-06-15", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()},
+            {"name": "Water Pump Motor", "category": "pump", "location": "Terrace", "purchase_date": "2024-01-10", "purchase_cost": 45000, "status": "active", "warranty_end": "2027-01-10", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()},
+            {"name": "CCTV System (16 Cameras)", "category": "cctv", "location": "All floors", "purchase_date": "2024-03-20", "purchase_cost": 120000, "status": "active", "warranty_end": "2027-03-20", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()},
+            {"name": "Fire Extinguishers (20 units)", "category": "fire_safety", "location": "All floors", "purchase_date": "2025-01-01", "purchase_cost": 30000, "status": "active", "warranty_end": "2030-01-01", "created_at": datetime.now(timezone.utc).isoformat(), "updated_at": datetime.now(timezone.utc).isoformat()},
+        ])
+
+        # Seed facilities
+        await db.facilities.insert_many([
+            {"name": "Community Gym", "facility_type": "gym", "capacity": 15, "booking_fee": 0, "available": True, "timings": "6 AM - 10 PM", "created_at": datetime.now(timezone.utc).isoformat()},
+            {"name": "Party Hall", "facility_type": "party_hall", "capacity": 100, "booking_fee": 5000, "available": True, "timings": "10 AM - 10 PM", "created_at": datetime.now(timezone.utc).isoformat()},
+            {"name": "Children's Play Area", "facility_type": "garden", "capacity": 30, "booking_fee": 0, "available": True, "timings": "6 AM - 8 PM", "created_at": datetime.now(timezone.utc).isoformat()},
+            {"name": "Badminton Court", "facility_type": "court", "capacity": 4, "booking_fee": 200, "available": True, "timings": "6 AM - 9 PM", "created_at": datetime.now(timezone.utc).isoformat()},
+        ])
+
+        # Seed documents
+        await db.documents.insert_many([
+            {"title": "Society Bylaws 2026", "doc_type": "rule", "content": "All residents must follow the community guidelines...", "category": "governance", "created_by": "system", "created_by_name": "Admin", "created_at": datetime.now(timezone.utc).isoformat()},
+            {"title": "Annual General Meeting Minutes", "doc_type": "minutes", "content": "AGM held on Jan 15, 2026. Key decisions...", "category": "meetings", "created_by": "system", "created_by_name": "Admin", "created_at": datetime.now(timezone.utc).isoformat()},
+        ])
+
+        # Seed building
+        society = await db.societies.find_one()
+        if society:
+            await db.buildings.insert_one({
+                "society_id": str(society["_id"]),
+                "name": "Tower A",
+                "floors": 5,
+                "flats_per_floor": 2,
+                "total_flats": 10,
+                "created_at": datetime.now(timezone.utc).isoformat(),
+            })
+
+        logger.info("Community seed data created")
 
     # Write test credentials
     os.makedirs("/app/memory", exist_ok=True)
