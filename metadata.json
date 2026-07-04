@@ -1,0 +1,8 @@
+{
+  "name": "YogaOS",
+  "description": "Production-ready SaaS platform for yoga studios with CRM, attendance tracking, AI coaching, and automation workflows.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
